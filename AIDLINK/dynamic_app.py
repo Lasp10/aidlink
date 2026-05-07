@@ -33,13 +33,20 @@ try:
     from .openstreetmap_community_client import OSMCommunityClient
     from .ai_eligibility_assistant import AIEligibilityAssistant
     from .demo_211_data import get_demo_211_data
+    try:
+        from . import db_utils
+    except ImportError:
+        import db_utils
 except ImportError:
     # Fallback to direct imports (when run directly)
     from google_places_client import GooglePlacesClient
     from openstreetmap_community_client import OSMCommunityClient
     from ai_eligibility_assistant import AIEligibilityAssistant
     from demo_211_data import get_demo_211_data
+    import db_utils
 
+# Initialize database
+db_utils.init_db()
 
 app = Flask(__name__, static_folder=None)
 CORS(app)
@@ -88,9 +95,33 @@ def status():
     })
 
 
+@app.route('/api/impact')
+def impact_stats():
+    try:
+        stats = db_utils.get_stats()
+        return jsonify({
+            'success': True,
+            'stats': stats
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/report-helped', methods=['POST'])
+def report_helped():
+    try:
+        db_utils.increment_stat('total_helped')
+        return jsonify({'success': True})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
 @app.route('/api/search', methods=['POST'])
 def search():
     try:
+        # Track search
+        db_utils.increment_stat('total_searches')
+
         data = request.get_json() or {}
         query = (data.get('query') or '').strip()
         location = (data.get('location') or 'Sacramento, CA').strip()
@@ -143,6 +174,9 @@ def search():
 @app.route('/api/analyze-eligibility', methods=['POST'])
 def analyze_eligibility():
     try:
+        # Track user
+        db_utils.increment_stat('total_users')
+
         data = request.get_json() or {}
         situation = (data.get('situation') or '').strip()
         resources_found = data.get('resources') or []
@@ -165,7 +199,7 @@ def analyze_eligibility():
                 'ai_model': 'simple_fallback'
             })
 
-        analysis = assistant.analyze_user_situation(situation)
+        analysis = assistant.analyze_user_situation(situation, location=location)
         if resources_found:
             plan = assistant.create_action_plan_from_resources(analysis, resources_found, location)
         else:
