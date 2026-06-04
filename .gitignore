@@ -1,67 +1,15 @@
-# Environment variables and API keys (NEVER commit these!)
-aidlink.env
-*.env
-.env
-.env.*
-*.env.local
-*.env.*.local
-
-# API Keys and Secrets
-*api*key*
-*secret*
-*password*
-*token*
-*credentials*
-config.json
-secrets.json
-.secrets
-
-# Specific key files
-AIDLINK/aidlink.env
-aidlink.env
-
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
 .venv/
 venv/
-ENV/
-env/
-
-# Database
+__pycache__/
+*.pyc
+*.pyo
+.env
+aidlink.env
 *.db
-*.sqlite
-*.sqlite3
-data/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS
+*.db-shm
+*.db-wal
 .DS_Store
-Thumbs.db
-
-# Logs
-*.log
-logs/
-
-# Build artifacts
-dist/
-build/
-*.egg-info/
-
-# Docker
-.dockerignore
-
-# Temporary files
-*.tmp
-*.bak
-
-
+.claude/
+AIDLINK/data/
+REGENERATE_API_KEYS.md
+SECURITY_NOTICE.md

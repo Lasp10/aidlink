@@ -226,3 +226,5 @@ A: Yes! Both Render and Railway have free tiers that work perfectly for this app
 
 **Bottom Line:** GitHub Pages is for static sites only. Your app needs a backend server, so use Render, Railway, or similar platforms that support Python/Flask.
 
+
+
